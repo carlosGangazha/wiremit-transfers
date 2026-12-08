@@ -8,7 +8,7 @@ WHERE t.status = 'PENDING'
   AND t.created_at < now() - interval '1 hour'
 ORDER BY t.created_at;
 
---query to show total amound and total fees per customer for this month --highest fisrst
+--query to show total amount and total fees per customer for this month --highest fisrst
 SELECT c.id, c.full_name,
        SUM(t.amount) AS total_amount,
        SUM(t.fee)    AS total_fees
@@ -20,4 +20,7 @@ WHERE t.status = 'PAID'
 GROUP BY c.id, c.full_name
 ORDER BY total_amount DESC;
 
-
+--for customers who have never sent a transfer
+SELECT c.id, c.full_name, c.email
+FROM customers c
+WHERE NOT EXISTS (SELECT 1 FROM transfers t WHERE t.customer_id = c.id);
