@@ -27,7 +27,6 @@ The API is at `http://localhost:8000`; PostgreSQL is published on port `5433`. O
 | `PATCH` | `/transfers/{id}/cancel` | Cancel a PENDING transfer |
 | `GET` | `/customers/{id}/transfers` | List a customer's transfers; optional status filter |
 
-Fees are 3% of the amount, rounded half-up to cents, with a USD 2.00 minimum. Amounts must be between USD 10.00 and 1,000.00. See `database/queries.sql` for reporting queries.
 
 ## Tests
 
@@ -41,4 +40,4 @@ The test database must be initialized with `database/schema.sql`. GitHub Actions
 
 ## Scope and next steps
 
-There is no frontend or endpoint to mark transfers PAID or FAILED. Next, I’d add authentication and authorization, idempotency for transfer creation, payment-provider callbacks with status history, migrations, connection pooling, and pagination.
+There is no frontend or endpoint to mark transfers PAID or FAILED. Next,i would add authentication and authorization, idempotency for transfer creation, payment-provider callbacks with status history, migration and pagination.
