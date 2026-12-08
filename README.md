@@ -7,14 +7,13 @@ A REST API for creating and managing USD transfers, built with FastAPI and Postg
 I chose backend development to focus on API design, business logic, data management, and reliability. I’m interested in how systems work behind the scenes and how their components communicate. Because this is a financial service, I wanted to prioritize accurate calculations, validation, data integrity, and a maintainable, well-tested API. I built the backend and supporting infrastructure rather than a web or mobile frontend.
 
 ## Run with Docker
-
 Requires Docker Compose. Set `POSTGRES_PASSWORD` in `.env`, then run:
 
 ```bash
 cp .env.example .env
+#Start the API and database:
 docker compose up --build
 ```
-
 The API is at `http://localhost:8000`; PostgreSQL is published on port `5433`. On first startup, `database/schema.sql` creates the tables and loads sample data.
 
 ## Endpoints
@@ -30,14 +29,37 @@ The API is at `http://localhost:8000`; PostgreSQL is published on port `5433`. O
 
 ## Tests
 
-Run the API tests against a PostgreSQL test database:
+With the containers running, create the test database once:
 
 ```bash
-TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/transfers_test pytest -v
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" transfers_test'
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d transfers_test' < database/schema.sql
+```
+Then run the tests, replacing `USER` and `PASSWORD` with the values in `.env`:
+```bash
+pip install -r requirements.txt
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5433/transfers_test pytest -v
 ```
 
-The test database must be initialized with `database/schema.sql`. GitHub Actions also runs the tests on pushes and pull requests.
+## Stop the service
+
+Press **Ctrl+C** in the terminal running it, then remove the containers:
+```bash
+docker compose down
+```
+Your data is kept. To also delete the database and reload the schema and sample data on the next start:
+```bash
+docker compose down -v
+```
 
 ## Scope and next steps
-I would include DTOs to transfer my data and use ORM instead of typing the queries myself as that would improve my productivity, and database portablility and relationship handlinding if any migrations are done. 
-There is no frontend to use the APIs as i was using Swagger and wanted to avoid CORS errors as i was racing with time. Next,i would add authentication and authorization, idempotency for transfer creation, payment-provider callbacks with status history, migration and pagination.
+
+I did not build a frontend. I used Swagger UI to try the API, which kept me focused on the backend within the time available and avoided CORS setup.
+
+Next, I would add:
+
+- authentication and authorization
+- idempotency for transfer creation
+- payment-provider callbacks with status history
+- database migrations and pagination
+- an ORM, to reduce hand-written SQL and simplify relationship handling
