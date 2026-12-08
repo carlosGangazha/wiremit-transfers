@@ -9,7 +9,6 @@ services:
       - pgdata:/var/lib/postgresql
       # Files in this folder run once, in name order, when the database is first created
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     ports:
       - "${DB_PORT:-5433}:5432"   # 5433 so it doesn't clash with your local Postgres on 5432
     healthcheck:

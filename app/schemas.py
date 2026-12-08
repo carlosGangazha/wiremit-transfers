@@ -20,6 +20,7 @@ class CamelModel(BaseModel):
 class TransferStatus(str, Enum):
     PENDING = "PENDING"
     PAID = "PAID"
+    FAILED = "FAILED"
     CANCELLED = "CANCELLED"
 
 class CreateTransferRequest(CamelModel):

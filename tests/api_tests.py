@@ -59,7 +59,7 @@ def data(db):
 
 def insert_transfer(db, customer_id, recipient_id, status="PENDING", amount="100.00"):
     amount = Decimal(amount)
-    fee = max((amount * Decimal("0.02")).quantize(Decimal("0.01")), Decimal("1.00"))
+    fee = max((amount * Decimal("0.03")).quantize(Decimal("0.01")), Decimal("2.00"))
     return db.execute(
         """
         INSERT INTO transfers (customer_id, recipient_id, amount, fee, total, status)
@@ -86,8 +86,8 @@ def test_create_transfer_success(data):
     assert body["customerId"] == data["c1"]
     assert body["recipientId"] == data["r1"]
     assert body["amount"] == pytest.approx(100.0)
-    assert body["fee"] == pytest.approx(2.0)
-    assert body["total"] == pytest.approx(102.0)
+    assert body["fee"] == pytest.approx(3.0)
+    assert body["total"] == pytest.approx(103.0)
     assert body["status"] == "PENDING"
     assert "createdAt" in body
 
@@ -96,8 +96,8 @@ def test_create_transfer_applies_minimum_fee(data):
     r = post_transfer(data["c1"], data["r1"], 10)
 
     assert r.status_code == 201
-    assert r.json()["fee"] == pytest.approx(1.0)
-    assert r.json()["total"] == pytest.approx(11.0)
+    assert r.json()["fee"] == pytest.approx(2.0)
+    assert r.json()["total"] == pytest.approx(12.0)
 
 
 @pytest.mark.parametrize("amount", [10, 1000, 10.5])
@@ -195,7 +195,7 @@ def test_cancel_pending_transfer(data, db):
     assert stored["status"] == "CANCELLED"
 
 
-@pytest.mark.parametrize("status", ["PAID", "CANCELLED"])
+@pytest.mark.parametrize("status", ["PAID", "FAILED", "CANCELLED"])
 def test_cancel_non_pending_transfer_returns_409(data, db, status):
     tid = insert_transfer(db, data["c1"], data["r1"], status=status)
 
@@ -230,15 +230,21 @@ def test_list_customer_transfers_newest_first(data, db):
     assert [t["id"] for t in r.json()] == [third, second, first]
 
 
-def test_list_customer_transfers_status_filter(data, db):
-    pending = insert_transfer(db, data["c1"], data["r1"], status="PENDING")
-    insert_transfer(db, data["c1"], data["r1"], status="PAID")
-    insert_transfer(db, data["c1"], data["r1"], status="CANCELLED")
+@pytest.mark.parametrize("status", ["PENDING", "PAID", "FAILED", "CANCELLED"])
+def test_list_customer_transfers_status_filter(data, db, status):
+    matching = insert_transfer(db, data["c1"], data["r1"], status=status)
 
-    r = client.get(f"/customers/{data['c1']}/transfers", params={"status": "PENDING"})
+    for other_status in ("PENDING", "PAID", "FAILED", "CANCELLED"):
+        if other_status != status:
+            insert_transfer(db, data["c1"], data["r1"], status=other_status)
+
+    r = client.get(
+        f"/customers/{data['c1']}/transfers",
+        params={"status": status},
+    )
 
     assert r.status_code == 200
-    assert [t["id"] for t in r.json()] == [pending]
+    assert [t["id"] for t in r.json()] == [matching]
 
 
 def test_list_customer_transfers_empty_for_customer_without_transfers(data):

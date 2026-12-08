@@ -20,7 +20,7 @@ CREATE TABLE transfers (
     fee          NUMERIC(12,2) NOT NULL CHECK (fee >= 0),
     total        NUMERIC(12,2) NOT NULL,
     status       TEXT NOT NULL DEFAULT 'PENDING'
-                 CHECK (status IN ('PENDING', 'PAID', 'CANCELLED')),
+                 CHECK (status IN ('PENDING', 'PAID', 'FAILED', 'CANCELLED')),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -42,17 +42,17 @@ INSERT INTO recipients (customer_id, full_name) VALUES
   (3, 'Tinashe Ncube'),     -- id 4
   (2, 'Memory Chikwanha');  -- id 5
 
--- fee = 2% rounded half up, minimum 1.00; total = amount + fee
+-- fee = 3% rounded half up, minimum 2.00; total = amount + fee
 
 INSERT INTO transfers
   (customer_id, recipient_id, amount, fee, total, status, created_at) VALUES
-  (1, 1,  100.00,  2.00,  102.00, 'PAID',      now() - interval '40 days'),
-  (1, 2,  250.00,  5.00,  255.00, 'PAID',      now() - interval '3 days'),
-  (1, 1,   50.00,  1.00,   51.00, 'PENDING',   now() - interval '3 hours'),
-  (2, 3,  500.00, 10.00,  510.00, 'PAID',      now() - interval '1 day'),
-  (2, 5,   20.00,  1.00,   21.00, 'CANCELLED', now() - interval '5 days'),
-  (2, 3, 1000.00, 20.00, 1020.00, 'PENDING',   now() - interval '26 hours'),
-  (3, 4,   75.50,  1.51,   77.01, 'PAID',      now() - interval '2 hours'),
-  (3, 4,   10.00,  1.00,   11.00, 'PENDING',   now() - interval '10 minutes'),
-  (1, 2,  300.00,  6.00,  306.00, 'CANCELLED', now() - interval '2 days'),
-  (3, 4,  150.25,  3.01,  153.26, 'PAID',      now() - interval '35 days');
+  (1, 1,  100.00,  3.00,  103.00, 'PAID',      now() - interval '40 days'),
+  (1, 2,  250.00,  7.50,  257.50, 'PAID',      now() - interval '3 days'),
+  (1, 1,   50.00,  2.00,   52.00, 'PENDING',   now() - interval '3 hours'),
+  (2, 3,  500.00, 15.00,  515.00, 'FAILED',    now() - interval '1 day'),
+  (2, 5,   20.00,  2.00,   22.00, 'CANCELLED', now() - interval '5 days'),
+  (2, 3, 1000.00, 30.00, 1030.00, 'PENDING',   now() - interval '26 hours'),
+  (3, 4,   75.50,  2.27,   77.77, 'PAID',      now() - interval '2 hours'),
+  (3, 4,   10.00,  2.00,   12.00, 'PENDING',   now() - interval '10 minutes'),
+  (1, 2,  300.00,  9.00,  309.00, 'CANCELLED', now() - interval '2 days'),
+  (3, 4,  150.25,  4.51,  154.76, 'PAID',      now() - interval '35 days');
