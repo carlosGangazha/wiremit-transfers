@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Optional
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
 from pydantic.alias_generators import to_camel
@@ -12,10 +12,8 @@ MAX_AMOUNT = Decimal("1000")
 # Decimal in Python, plain JSON number in responses.
 Money = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
 
-
 class CamelModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-
+        model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
 
 class TransferStatus(str, Enum):
     PENDING = "PENDING"
@@ -67,7 +65,7 @@ class CustomerMonthlyTotalsResponse(CamelModel):
 class CustomerWithoutTransfersResponse(CamelModel):
     id: int
     full_name: str
-    email: Optional[str] = None
+    email: str
 
 
 class HealthResponse(BaseModel):

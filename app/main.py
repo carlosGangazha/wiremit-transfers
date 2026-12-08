@@ -23,6 +23,8 @@ app = FastAPI(title="Wiremit Transfers Service")
 
 @app.exception_handler(RequestValidationError)
 async def validation_handler(request: Request, exc: RequestValidationError):
+    if any(e["type"] == "json_invalid" for e in exc.errors()):
+        return JSONResponse(status_code=400, content={"error": "request body is not valid JSON"})
     messages = []
     for e in exc.errors():
         field = ".".join(str(p) for p in e["loc"] if p not in ("body", "path", "query"))

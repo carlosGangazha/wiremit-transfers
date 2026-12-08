@@ -9,19 +9,23 @@ CREATE TABLE recipients (
     id          SERIAL PRIMARY KEY,
     customer_id INT NOT NULL REFERENCES customers(id),
     full_name   TEXT NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (id, customer_id)
 );
 
 CREATE TABLE transfers (
     id           SERIAL PRIMARY KEY,
     customer_id  INT NOT NULL REFERENCES customers(id),
-    recipient_id INT NOT NULL REFERENCES recipients(id),
+    recipient_id INT NOT NULL,
     amount       NUMERIC(12,2) NOT NULL CHECK (amount BETWEEN 10 AND 1000),
     fee          NUMERIC(12,2) NOT NULL CHECK (fee >= 0),
     total        NUMERIC(12,2) NOT NULL,
     status       TEXT NOT NULL DEFAULT 'PENDING'
                  CHECK (status IN ('PENDING', 'PAID', 'FAILED', 'CANCELLED')),
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    FOREIGN KEY (recipient_id, customer_id)
+        REFERENCES recipients (id, customer_id),
+    CHECK (total = amount + fee)
 );
 
 CREATE INDEX idx_transfers_customer_created ON transfers (customer_id, created_at DESC);
