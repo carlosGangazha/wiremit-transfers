@@ -39,5 +39,5 @@ TEST_DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/transfers_test pytes
 The test database must be initialized with `database/schema.sql`. GitHub Actions also runs the tests on pushes and pull requests.
 
 ## Scope and next steps
-
-There is no frontend or endpoint to mark transfers PAID or FAILED. Next,i would add authentication and authorization, idempotency for transfer creation, payment-provider callbacks with status history, migration and pagination.
+I would include DTOs to transfer my data and use ORM instead of typing the queries myself as that would improve my productivity, and database portablility and relationship handlinding if any migrations are done. 
+There is no frontend to use the APIs as i was using Swagger and wanted to avoid CORS errors as i was racing with time. Next,i would add authentication and authorization, idempotency for transfer creation, payment-provider callbacks with status history, migration and pagination.
