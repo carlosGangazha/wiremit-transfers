@@ -36,6 +36,7 @@ Requires Docker Compose. Set `POSTGRES_PASSWORD` in `.env`, then run:
 ```bash
 cp .env.example .env
 #Start the API and database:
+#make sure you are in the root dir that contain the docker compose yml
 docker compose up --build
 ```
 The API is at `http://localhost:8000`; PostgreSQL is published on port `5433`. On first startup, `database/schema.sql` creates the tables and loads sample data.
