@@ -6,6 +6,30 @@ A REST API for creating and managing USD transfers, built with FastAPI and Postg
 
 I chose backend development to focus on API design, business logic, data management, and reliability. I’m interested in how systems work behind the scenes and how their components communicate. Because this is a financial service, I wanted to prioritize accurate calculations, validation, data integrity, and a maintainable, well-tested API. I built the backend and supporting infrastructure rather than a web or mobile frontend.
 
+## Run on local
+Requires Python 3.12+ and a running PostgreSQL.
+
+1. Create the database and load the schema and sample data:
+```bash
+createdb -U postgres transfers
+psql -U postgres -d transfers -f database/schema.sql
+```
+2. Create a virtual environment and install the dependencies:
+```bash
+python -m venv env
+source env/bin/activate    # on Windows: env\Scripts\activate
+pip install -r requirements.txt
+```
+3. Set the database connection, using your own user and password:
+```bash
+export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/transfers
+```
+4. Start the API:
+```bash
+uvicorn app.main:app --reload
+```
+The API is at `http://localhost:8000`.
+
 ## Run with Docker
 Requires Docker Compose. Set `POSTGRES_PASSWORD` in `.env`, then run:
 
